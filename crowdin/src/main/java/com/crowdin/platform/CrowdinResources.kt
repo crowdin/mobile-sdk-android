@@ -42,9 +42,11 @@ internal class CrowdinResources(
     ) {
     @Throws(NotFoundException::class)
     override fun getString(id: Int): String {
-        val entryName = getResourceEntryName(id)
-        val string = getStringFromRepository(id)?.replaceNewLine() ?: res.getString(id)
-        saveStringDataToCopy(entryName, string)
+        val entryName = getEntryNameOrNull(id)
+        val string = getStringFromRepository(entryName)?.replaceNewLine() ?: res.getString(id)
+        if (entryName != null) {
+            saveStringDataToCopy(entryName, string)
+        }
 
         return string
     }
@@ -54,8 +56,8 @@ internal class CrowdinResources(
         id: Int,
         vararg formatArgs: Any,
     ): String {
-        val entryName = getResourceEntryName(id)
-        val string = getStringFromRepository(id)?.replaceNewLine()
+        val entryName = getEntryNameOrNull(id)
+        val string = getStringFromRepository(entryName)?.replaceNewLine()
         val formattedString =
             if (string == null) {
                 res.getString(id, *formatArgs)
@@ -67,26 +69,32 @@ internal class CrowdinResources(
                 }
             }
 
-        saveStringDataToCopy(entryName, formattedString, formatArgs)
+        if (entryName != null) {
+            saveStringDataToCopy(entryName, formattedString, formatArgs)
+        }
 
         return formattedString
     }
 
     @Throws(NotFoundException::class)
     override fun getStringArray(id: Int): Array<String> {
-        val entryName = getResourceEntryName(id)
-        val stringArray = getStringArrayFromRepository(id) ?: res.getStringArray(id)
-        saveStringArrayDataToCopy(entryName, stringArray)
+        val entryName = getEntryNameOrNull(id)
+        val stringArray = getStringArrayFromRepository(entryName) ?: res.getStringArray(id)
+        if (entryName != null) {
+            saveStringArrayDataToCopy(entryName, stringArray)
+        }
 
         return stringArray
     }
 
     @Throws(NotFoundException::class)
     override fun getText(id: Int): CharSequence {
-        val entryName = getResourceEntryName(id)
-        val string = getStringFromRepository(id)
+        val entryName = getEntryNameOrNull(id)
+        val string = getStringFromRepository(entryName)
         val formattedString = string?.fromHtml() ?: res.getText(id)
-        saveStringDataToCopy(entryName, formattedString.toString())
+        if (entryName != null) {
+            saveStringDataToCopy(entryName, formattedString.toString())
+        }
 
         return formattedString
     }
@@ -95,10 +103,12 @@ internal class CrowdinResources(
         id: Int,
         default: CharSequence,
     ): CharSequence {
-        val entryName = getResourceEntryName(id)
-        val string = getStringFromRepository(id)
+        val entryName = getEntryNameOrNull(id)
+        val string = getStringFromRepository(entryName)
         val formattedString = string?.fromHtml() ?: res.getText(id, default)
-        saveStringDataToCopy(entryName, formattedString.toString(), default = default)
+        if (entryName != null) {
+            saveStringDataToCopy(entryName, formattedString.toString(), default = default)
+        }
 
         return formattedString
     }
@@ -108,9 +118,12 @@ internal class CrowdinResources(
         id: Int,
         quantity: Int,
     ): CharSequence {
-        val plural = getPluralFromRepository(id, quantity)
+        val entryName = getEntryNameOrNull(id)
+        val plural = getPluralFromRepository(entryName, quantity)
         val formattedPlural = plural?.fromHtml() ?: res.getQuantityText(id, quantity)
-        savePluralToCopy(id, quantity, formattedPlural.toString())
+        if (entryName != null) {
+            savePluralToCopy(entryName, quantity, formattedPlural.toString())
+        }
 
         return formattedPlural
     }
@@ -121,7 +134,8 @@ internal class CrowdinResources(
         quantity: Int,
         vararg formatArgs: Any?,
     ): String {
-        val plural = getPluralFromRepository(id, quantity)
+        val entryName = getEntryNameOrNull(id)
+        val plural = getPluralFromRepository(entryName, quantity)
         val formattedPlural =
             if (plural == null) {
                 res.getQuantityString(id, quantity, *formatArgs)
@@ -133,7 +147,9 @@ internal class CrowdinResources(
                 }
             }
 
-        savePluralToCopy(id, quantity, formattedPlural, formatArgs)
+        if (entryName != null) {
+            savePluralToCopy(entryName, quantity, formattedPlural, formatArgs)
+        }
 
         return formattedPlural
     }
@@ -218,10 +234,13 @@ internal class CrowdinResources(
         id: Int,
         quantity: Int,
     ): String {
-        val plural = getPluralFromRepository(id, quantity)
+        val entryName = getEntryNameOrNull(id)
+        val plural = getPluralFromRepository(entryName, quantity)
         val formattedPlural = plural ?: res.getQuantityString(id, quantity)
 
-        savePluralToCopy(id, quantity, formattedPlural)
+        if (entryName != null) {
+            savePluralToCopy(entryName, quantity, formattedPlural)
+        }
 
         return formattedPlural
     }
@@ -345,13 +364,24 @@ internal class CrowdinResources(
         dataManager.saveReserveResources(locale = configuration.getLocale(), arrayData = ArrayData(key, resultText))
     }
 
+    /**
+     * System components can request resources that are absent from the application's resource
+     * table. Their entry names cannot be used for Crowdin lookups or reserve-resource copies,
+     * while the original resource operation must still preserve its usual exception contract.
+     */
+    private fun getEntryNameOrNull(id: Int): String? =
+        try {
+            getResourceEntryName(id)
+        } catch (_: NotFoundException) {
+            null
+        }
+
     private fun savePluralToCopy(
-        id: Int,
+        entryName: String,
         quantity: Int,
         defaultText: String,
         formatArgs: Array<out Any?> = arrayOf(),
     ) {
-        val entryName = getResourceEntryName(id)
         val rule = PluralRules.forLocale(configuration.getLocale())
         val ruleName = rule.select(quantity.toDouble())
         val quantityMap = mutableMapOf<String, String>()
@@ -367,18 +397,16 @@ internal class CrowdinResources(
         dataManager.saveReserveResources(locale = configuration.getLocale(), pluralData = pluralData)
     }
 
-    private fun getStringFromRepository(id: Int): String? =
-        try {
-            val entryName = getResourceEntryName(id)
-            dataManager.getLocaleKeys(configuration).firstNotNullOfOrNull {
-                dataManager.getString(it, entryName)
-            }
-        } catch (_: NotFoundException) {
-            null
-        }
+    private fun getStringFromRepository(entryName: String?): String? {
+        if (entryName == null) return null
 
-    private fun getStringArrayFromRepository(id: Int): Array<String>? {
-        val entryName = getResourceEntryName(id)
+        return dataManager.getLocaleKeys(configuration).firstNotNullOfOrNull {
+            dataManager.getString(it, entryName)
+        }
+    }
+
+    private fun getStringArrayFromRepository(entryName: String?): Array<String>? {
+        if (entryName == null) return null
 
         return dataManager.getLocaleKeys(configuration).firstNotNullOfOrNull {
             dataManager.getStringArray(it, entryName)
@@ -386,11 +414,12 @@ internal class CrowdinResources(
     }
 
     private fun getPluralFromRepository(
-        id: Int,
+        entryName: String?,
         quantity: Int,
     ): String? {
+        if (entryName == null) return null
+
         val locale = configuration.getLocale()
-        val entryName = getResourceEntryName(id)
         val rule = PluralRules.forLocale(locale)
         val ruleName = rule.select(quantity.toDouble())
 
