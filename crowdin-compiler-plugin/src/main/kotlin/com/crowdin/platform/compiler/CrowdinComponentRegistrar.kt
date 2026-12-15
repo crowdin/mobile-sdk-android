@@ -1,6 +1,7 @@
 package com.crowdin.platform.compiler
 
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
+import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.config.CommonConfigurationKeys
@@ -29,6 +30,14 @@ class CrowdinComponentRegistrar : CompilerPluginRegistrar() {
         val messageCollector = configuration.get(CommonConfigurationKeys.MESSAGE_COLLECTOR_KEY, MessageCollector.NONE)
         // Check if the plugin is enabled (defaults to false for release builds)
         val enabled = configuration.get(KEY_ENABLED, "false").toBoolean()
+        if (!enabled) {
+            // Don't register anything, so a disabled plugin can't break the build.
+            messageCollector.report(
+                CompilerMessageSeverity.LOGGING,
+                "[Crowdin ComponentRegistrar] Plugin disabled, skipping registration"
+            )
+            return
+        }
 
         val extension = CrowdinIrGenerationExtension(messageCollector, enabled)
         try {
