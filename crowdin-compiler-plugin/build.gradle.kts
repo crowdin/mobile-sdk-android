@@ -25,6 +25,9 @@ kotlin {
     compilerOptions {
         optIn.add("org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi")
         optIn.add("org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI")
+        // Kotlin 2.4.20+ requires this for MESSAGE_COLLECTOR_KEY. The suggested replacement,
+        // CompilerConfiguration.report, does not exist in Kotlin 2.3.
+        optIn.add("org.jetbrains.kotlin.config.MessageCollectorAccess")
     }
 }
 
