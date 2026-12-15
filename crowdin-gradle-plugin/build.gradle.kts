@@ -22,7 +22,9 @@ kotlin {
 buildConfig {
     packageName("com.crowdin.platform.gradle")
     buildConfigField("String", "CROWDIN_VERSION", "\"${project.property("crowdinVersion")}\"")
-    buildConfigField("String", "PLUGIN_GROUP_ID", "\"${project.property("publishedGroupId")}\"")
+    // JitPack publishes every artifact under its own group, not publishedGroupId,
+    // so the compiler plugin must be requested with the JitPack coordinates.
+    buildConfigField("String", "PLUGIN_GROUP_ID", "\"com.github.crowdin.mobile-sdk-android\"")
 }
 
 dependencies {
