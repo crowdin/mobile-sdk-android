@@ -31,11 +31,10 @@ Screens opened after a translation download show the new translations. Screens a
 
 ## Real-time preview
 
-Real-time preview shows translations from the Crowdin Editor in your app as translators type them, without restarting the activity. It is meant for translators and reviewers, not for your app's users. For details, see [Real-Time Preview](real-time-preview).
+Real-time preview shows translations from the Crowdin Editor in your app as translators type them, without restarting the activity. For details, see [Real-Time Preview](real-time-preview).
 
-:::warning Use in debug or internal builds only
-- With `withRealTimeUpdates()`, the SDK doesn't download translations from the distribution automatically.
-- Users see unpublished translations only after they log in to Crowdin from your app. If you set an API token with `withApiAuthConfig`, every user of that build connects automatically. Never ship an API token in a release build.
+:::warning Not for production
+Real-time preview is for development and translation teams only. Don't include it in the production version of your app. See [Security](/security).
 :::
 
 ### Configuration
