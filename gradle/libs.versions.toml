@@ -3,7 +3,7 @@ kotlin = "2.3.21"
 # Compiler API that crowdin-compiler-plugin is built against. It can be newer than kotlin above:
 # the plugin uses the Kotlin 2.4 API and falls back to the old API on Kotlin 2.3.
 kotlinCompiler = "2.4.21"
-agp = "9.2.1"
+agp = "9.5.3"
 junit = "4.13.2"
 buildconfig = "6.0.9"
 composeBom = "2026.05.01"
