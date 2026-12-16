@@ -291,6 +291,15 @@ internal class DataManager(
         saveData(AUTH_INFO, null)
     }
 
+    /**
+     * Forgets when translations were last downloaded. Used when translations are kept in memory
+     * only: after a restart memory is empty, so the next download must not be skipped as up to date.
+     */
+    fun resetSyncState() {
+        crowdinPreferences.saveData(SYNC_DATA, null)
+        crowdinPreferences.setLastUpdate(0)
+    }
+
     @WorkerThread
     fun getSupportedLanguages(): SupportedLanguages? {
         Log.v(CROWDIN_TAG, "Getting supported languages started")

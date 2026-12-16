@@ -561,6 +561,9 @@ object Crowdin {
                     }
                 },
             )
+        if (!config.isPersist) {
+            dataManager?.resetSyncState()
+        }
         callback?.let { dataManager?.addLoadingStateListener(it) }
         remoteRepository.crowdinApi = getCrowdinApi()
     }
