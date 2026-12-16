@@ -1,5 +1,5 @@
 ---
-description: Integrate the Crowdin SDK with Jetpack Compose for real-time translation updates. Learn about configuration, composables, and the Crowdin Gradle plugin.
+description: Use the Crowdin SDK with Jetpack Compose. Over-the-air translations work without extra setup. Real-time preview needs extra configuration, composables, and the Crowdin Gradle plugin.
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,13 +9,38 @@ import CodeBlock from '@theme/CodeBlock';
 import sampleComposeConfig from '!!raw-loader!../code-samples/jetpack-compose/config.kt';
 import sampleComposeUsage from '!!raw-loader!../code-samples/jetpack-compose/usage.kt';
 
-# Jetpack Compose Real-Time Preview
+# Jetpack Compose
 
-The Crowdin Android SDK provides seamless integration with Jetpack Compose, enabling real-time updates for your application's UI strings without the need to restart the activity or the application.
+The Crowdin Android SDK works with Jetpack Compose:
 
-## Configuration
+- **Over-the-air translations** work without extra setup.
+- **Real-time preview** needs extra configuration.
 
-To enable Jetpack Compose support, you need to configure the `CrowdinConfig` in your `Application` class.
+## Over-the-air translations
+
+Compose reads strings from the activity's `Context`, so over-the-air translations work the same way as with XML layouts:
+
+1. [Set up](/setup) the SDK and [wrap the context](/setup#context-wrapping) of your activities.
+2. Use `stringResource()` and `pluralStringResource()` as usual.
+
+You don't need `withRealTimeUpdates()`, `withRealTimeComposeEnabled(true)`, or the Crowdin Gradle plugin.
+
+:::note
+Screens opened after a translation download show the new translations. Screens already on display keep their text until they are recreated.
+:::
+
+## Real-time preview
+
+Real-time preview shows translations from the Crowdin Editor in your app as translators type them, without restarting the activity. It is meant for translators and reviewers, not for your app's users. For details, see [Real-Time Preview](real-time-preview).
+
+:::warning Use in debug or internal builds only
+- With `withRealTimeUpdates()`, the SDK doesn't download translations from the distribution automatically.
+- Users see unpublished translations only after they log in to Crowdin from your app. If you set an API token with `withApiAuthConfig`, every user of that build connects automatically. Never ship an API token in a release build.
+:::
+
+### Configuration
+
+Configure the `CrowdinConfig` in your `Application` class.
 
 <Tabs groupId="language">
   <TabItem value="kotlin" label="Kotlin"><CodeBlock language="kotlin">{sampleComposeConfig}</CodeBlock></TabItem>
@@ -33,11 +58,11 @@ The `withRealTimeComposeEnabled(true)` flag is required to activate the Compose-
 If you enable `withRealTimeComposeEnabled(true)` without `withRealTimeUpdates()`, the SDK will throw a configuration error at initialization, as the Compose support needs the WebSocket connection to function.
 :::
 
-## Usage
+### Usage
 
 There are two ways to use Crowdin with Jetpack Compose: manually using the `crowdinString` / `crowdinPluralString` composables or automatically using the Crowdin Gradle plugin.
 
-### Manual Usage
+#### Manual Usage
 
 You can use the `crowdinString` and `crowdinPluralString` composables to retrieve localized strings that automatically update when translations change.
 
@@ -45,11 +70,11 @@ You can use the `crowdinString` and `crowdinPluralString` composables to retriev
   <TabItem value="kotlin" label="Kotlin"><CodeBlock language="kotlin">{sampleComposeUsage}</CodeBlock></TabItem>
 </Tabs>
 
-### Automatic Usage (Gradle Plugin)
+#### Automatic Usage (Gradle Plugin)
 
 For a more seamless experience, you can use the Crowdin Gradle plugin. This plugin automatically transforms your `stringResource` calls into `crowdinString` calls and your `pluralStringResource` calls into `crowdinPluralString` calls at compile time, allowing you to use the standard Compose API while getting the benefits of Crowdin's real-time updates.
 
-#### Setup
+##### Setup
 
 The Crowdin Gradle plugin is published on JitPack, not on the Gradle Plugin Portal. In your `settings.gradle.kts` file, add the JitPack repository and map the plugin ID to its JitPack module:
 
