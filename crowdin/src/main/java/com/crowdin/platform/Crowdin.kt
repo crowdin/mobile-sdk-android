@@ -401,17 +401,18 @@ object Crowdin {
     /**
      * Return 'capture-screenshot' feature enable state. true - enabled, false - disabled.
      */
-    fun isCaptureScreenshotEnabled(): Boolean = config.isScreenshotEnabled
+    fun isCaptureScreenshotEnabled(): Boolean = ::config.isInitialized && config.isScreenshotEnabled
 
     /**
      * Return 'real-time' feature enable state. true - enabled, false - disabled.
      */
-    fun isRealTimeUpdatesEnabled(): Boolean = config.isRealTimeUpdateEnabled
+    fun isRealTimeUpdatesEnabled(): Boolean = ::config.isInitialized && config.isRealTimeUpdateEnabled
 
     /**
      * Return 'compose' feature enable state. true - enabled, false - disabled.
+     * Returns false before [init] is called, for example in Compose previews.
      */
-    fun isRealTimeComposeEnabled(): Boolean = config.isRealTimeComposeEnabled
+    fun isRealTimeComposeEnabled(): Boolean = ::config.isInitialized && config.isRealTimeComposeEnabled
 
     /**
      * Get the current compose repository instance.
