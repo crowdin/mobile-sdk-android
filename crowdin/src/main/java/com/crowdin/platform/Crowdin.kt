@@ -1,5 +1,6 @@
 package com.crowdin.platform
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.res.Resources
@@ -321,6 +322,9 @@ object Crowdin {
      * Auth to Crowdin platform. Create connection for realtime updates if feature turned on.
      */
     @JvmStatic
+    // False positive: lint infers @WorkerThread from DataManager.getManifest(), but
+    // RealTimeUpdateManager only calls it inside a ThreadUtils.runInBackgroundPool block.
+    @SuppressLint("ThreadConstraint")
     fun authorize(
         context: Context,
         onErrorAction: ((str: String) -> Unit)? = null,
