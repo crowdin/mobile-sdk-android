@@ -1,0 +1,12 @@
+version: 3
+
+# Analyze only the dependencies that ship to apps using the SDK.
+# Without this, FOSSA also scans AGP's internal tool configurations
+# (lint, the instrumentation test runner, the build classpath), which never ship.
+experimental:
+  gradle:
+    configurations-only:
+      # Android modules
+      - releaseRuntimeClasspath
+      # JVM modules: crowdin-compiler-plugin and crowdin-gradle-plugin
+      - runtimeClasspath
